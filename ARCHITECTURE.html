@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Biomarker Analyzer — Architecture & Product Overview</title>
+<style>
+  :root {
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --surface: #f9fafb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--text); line-height: 1.6; background: white; }
+  .page { max-width: 860px; margin: 0 auto; padding: 48px 40px; }
+  h1 { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 36px 0 14px; color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  h3 { font-size: 15px; font-weight: 700; margin: 20px 0 8px; }
+  p { margin-bottom: 10px; font-size: 14px; color: #374151; }
+  .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
+  .meta { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* Tag */
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .tag-blue { background: var(--accent-light); color: var(--accent); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+  .tag-amber { background: var(--amber-light); color: var(--amber); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
+  th { background: var(--surface); text-align: left; padding: 10px 12px; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 2px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Architecture box */
+  .arch-box { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 24px; font-family: "SF Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; margin: 16px 0 24px; }
+  .arch-box .c-blue { color: #93c5fd; }
+  .arch-box .c-green { color: #86efac; }
+  .arch-box .c-amber { color: #fde68a; }
+  .arch-box .c-muted { color: #64748b; }
+
+  /* Cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 16px 0; }
+  .card { border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .card-body { font-size: 13px; color: #4b5563; }
+
+  /* Flow steps */
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 16px 0; }
+  .flow-step { display: flex; gap: 16px; }
+  .flow-line { display: flex; flex-direction: column; align-items: center; }
+  .flow-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .flow-connector { width: 2px; background: var(--border); flex: 1; min-height: 20px; }
+  .flow-content { padding: 4px 0 20px; }
+  .flow-title { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+  .flow-desc { font-size: 13px; color: #4b5563; }
+
+  /* Policy example */
+  .policy-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 16px; margin: 10px 0; font-size: 13px; }
+  .policy-rule { font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+  .policy-action { color: #374151; }
+
+  /* Cost table highlight */
+  .total-row td { font-weight: 700; background: var(--accent-light); }
+
+  @media print {
+    .page { padding: 32px 32px; }
+    h2 { page-break-before: auto; }
+    .arch-box { background: #1e293b; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <p class="meta">Technical Architecture Document · Confidential</p>
+  <h1>🧬 AI Biomarker Analyzer</h1>
+  <p class="subtitle">Multi-country health report processing platform — architecture, components, and production roadmap</p>
+
+  <table style="margin-bottom: 0; font-size: 13px;">
+    <tr>
+      <td style="border: none; padding: 2px 0; color: var(--muted); width: 120px;">Version</td>
+      <td style="border: none; padding: 2px 0;">1.0 — Demo build</td>
+      <td style="border: none; padding: 2px 0; color: var(--muted); width: 120px;">Status</td>
+      <td style="border: none; padding: 2px 0;"><span class="tag tag-green">Working Demo</span></td>
+    </tr>
+    <tr>
+      <td style="border: none; padding: 2px 0; color: var(--muted);">Stack</td>
+      <td style="border: none; padding: 2px 0;">FastAPI · Groq LLM · React</td>
+      <td style="border: none; padding: 2px 0; color: var(--muted);">Deploy target</td>
+      <td style="border: none; padding: 2px 0;">Railway + Vercel (demo) → Azure (production)</td>
+    </tr>
+  </table>
+
+  <hr class="divider" />
+
+  <!-- Product Overview -->
+  <h2>1. Product Overview</h2>
+  <p>The Biomarker Analyzer is an AI-powered platform that processes medical lab reports in any language, extracts all biomarkers, translates and standardizes them to English, and generates personalized clinical recommendations grounded in evidence-based guidelines.</p>
+  <p>The platform is designed for global deployment — it handles reports from any country or lab format, making it suitable for a longevity clinic operating across multiple regions.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">🌍 Multi-country extraction</div>
+      <div class="card-body">Handles lab reports in any language (Spanish, Arabic, French, etc.). LLM-based extraction adapts to any report format without brittle regex rules.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏥 Clinical policy engine</div>
+      <div class="card-body">Configurable JSON policies sourced from ADA 2024, AHA/ACC 2024, WHO, and functional medicine optimal ranges. Clinicians can tune thresholds.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🤖 Personalized AI recommendations</div>
+      <div class="card-body">InsideTracker-style recommendations: biomarker-specific, ranked by urgency, with foods, actions, and timeframes — personalized to patient age and sex.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📄 Downloadable patient report</div>
+      <div class="card-body">Print-ready summary with health risk tiers, positive findings, concerns, and action plan. Patients can share with their physician.</div>
+    </div>
+  </div>
+
+  <!-- Data Flow -->
+  <h2>2. Request Flow</h2>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot">1</div><div class="flow-connector"></div></div>
+      <div class="flow-content">
+        <div class="flow-title">PDF Upload</div>
+        <div class="flow-desc">User uploads a lab report PDF via the React frontend. File is sent as multipart/form-data to the FastAPI backend. Max 20MB.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot">2</div><div class="flow-connector"></div></div>
+      <div class="flow-content">
+        <div class="flow-title">Text Extraction — PyMuPDF</div>
+        <div class="flow-desc">PyMuPDF extracts raw text from all PDF pages in-memory. No file is written to disk. The extracted text is passed to the LLM.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot">3</div><div class="flow-connector"></div></div>
+      <div class="flow-content">
+        <div class="flow-title">Biomarker Extraction — Groq LLM (Call 1)</div>
+        <div class="flow-desc">The extracted text is sent to Groq with a structured prompt. The model extracts patient demographics, translates all biomarker names to English, normalizes units, parses reference ranges from the report, and classifies each result as optimal / normal / out_of_range.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot">4</div><div class="flow-connector"></div></div>
+      <div class="flow-content">
+        <div class="flow-title">Recommendation Engine — Groq LLM (Call 2)</div>
+        <div class="flow-desc">The classified biomarkers + clinical policies.json are sent to the model. It generates a health summary (cardiovascular / metabolic / inflammatory risk tiers), up to 6 personalized recommendations with ranked actions, and urgent flags for critical values.</div>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-line"><div class="flow-dot">5</div></div>
+      <div class="flow-content">
+        <div class="flow-title">Response → React UI</div>
+        <div class="flow-desc">A single JSON response is returned with patient info, all biomarkers, health summary, recommendations, and urgent flags. The frontend renders the full results with color-coded status and downloadable print report.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Current Stack -->
+  <h2>3. Current Demo Stack</h2>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Backend</strong></td><td>Python 3.11 · FastAPI · Uvicorn</td><td>REST API, file handling, orchestration</td></tr>
+      <tr><td><strong>PDF extraction</strong></td><td>PyMuPDF (fitz)</td><td>In-memory text extraction from any PDF layout</td></tr>
+      <tr><td><strong>AI model</strong></td><td>Groq free tier · LLM inference</td><td>Biomarker extraction, translation, classification, recommendations</td></tr>
+      <tr><td><strong>Clinical policies</strong></td><td>policies.json (ADA/AHA/WHO)</td><td>Evidence-based thresholds and recommendation templates</td></tr>
+      <tr><td><strong>Frontend</strong></td><td>React 18 · TypeScript · Vite</td><td>Upload UI, results table, health summary, print report</td></tr>
+      <tr><td><strong>Backend hosting</strong></td><td>Railway (Docker)</td><td>Auto-deploy from GitHub, env var management</td></tr>
+      <tr><td><strong>Frontend hosting</strong></td><td>Vercel</td><td>Static build with global CDN</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Policy Engine -->
+  <h2>4. Clinical Policy Engine</h2>
+  <p>The policy engine is a configurable JSON file that the AI reads before generating recommendations. This is the key architectural differentiator — the AI is not free-generating health advice; it is constrained by clinician-tunable rules.</p>
+
+  <div class="policy-box">
+    <div class="policy-rule">Rule: Cardiovascular Risk Combination</div>
+    <div class="policy-action">IF LDL &gt; 149 mg/dL AND Total Cholesterol &gt; 200 mg/dL AND age ≥ 40<br/>→ Flag moderate cardiovascular risk · Recommend physician consultation</div>
+  </div>
+  <div class="policy-box">
+    <div class="policy-rule">Rule: Prediabetes Detection (ADA 2024)</div>
+    <div class="policy-action">IF HbA1c 5.7–6.4% OR Fasting Glucose 100–125 mg/dL<br/>→ Structured lifestyle intervention · DPP protocol · 3-month retest</div>
+  </div>
+  <div class="policy-box">
+    <div class="policy-rule">Rule: Urgent Escalation</div>
+    <div class="policy-action">IF any value &gt; 3× upper reference limit<br/>→ Urgent flag · "Seek medical attention before making any changes"</div>
+  </div>
+
+  <p>Policies are loaded at startup and injected into every recommendation prompt. A clinic can modify thresholds, add new biomarker rules, or create country-specific policy sets without changing application code.</p>
+
+  <!-- Azure Production Architecture -->
+  <h2>5. Azure Production Architecture</h2>
+  <p>The demo stack (Railway + Vercel + Groq) proves the product. For production, the same architecture maps directly onto Azure managed services. The application code is unchanged — only configuration moves.</p>
+
+  <div class="arch-box">
+<span class="c-muted">┌─────────────────────────────────────────────────────────────────────┐</span>
+<span class="c-muted">│                        AZURE PRODUCTION                             │</span>
+<span class="c-muted">│                                                                     │</span>
+<span class="c-muted">│  ┌───────────────────┐      ┌──────────────────────────────────┐    │</span>
+<span class="c-muted">│  │</span> <span class="c-blue">Azure Static       </span> <span class="c-muted">│      │</span> <span class="c-blue">Azure API Management              </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│  │</span> <span class="c-blue">Web Apps           </span> <span class="c-muted">│─────▶│</span> <span class="c-blue">Rate limiting · Auth · CORS       </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│  │</span> <span class="c-blue">React frontend     </span> <span class="c-muted">│      │</span> <span class="c-blue">Usage metering · Developer portal </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│  └───────────────────┘      └───────────────────┬──────────────┘    │</span>
+<span class="c-muted">│                                                 │                   │</span>
+<span class="c-muted">│                             ┌───────────────────▼──────────────┐    │</span>
+<span class="c-muted">│                             │</span> <span class="c-green">Azure Container Apps              </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│                             │</span> <span class="c-green">FastAPI backend                   </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│                             │</span> <span class="c-green">Auto-scales to zero               </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│                             └──────────┬───────────────┬────────┘    │</span>
+<span class="c-muted">│                                        │               │             │</span>
+<span class="c-muted">│               ┌────────────────────────▼──┐  ┌─────────▼──────────┐ │</span>
+<span class="c-muted">│               │</span> <span class="c-amber">Azure Blob Storage          </span> <span class="c-muted">│  │</span> <span class="c-amber">Azure AI Foundry    </span> <span class="c-muted">│ │</span>
+<span class="c-muted">│               │</span> <span class="c-amber">Temp PDF staging            </span> <span class="c-muted">│  │</span> <span class="c-amber">Llama / Phi-4       </span> <span class="c-muted">│ │</span>
+<span class="c-muted">│               │</span> <span class="c-amber">1-hour auto-expiry          </span> <span class="c-muted">│  │</span> <span class="c-amber">Serverless endpoint </span> <span class="c-muted">│ │</span>
+<span class="c-muted">│               └───────────────────────────┘  └────────────────────┘ │</span>
+<span class="c-muted">│                                                                     │</span>
+<span class="c-muted">│  ┌───────────────────┐      ┌──────────────────────────────────┐    │</span>
+<span class="c-muted">│  │</span> <span class="c-blue">Azure Key Vault    </span> <span class="c-muted">│      │</span> <span class="c-blue">Azure Monitor + App Insights      </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│  │</span> <span class="c-blue">Managed identity   </span> <span class="c-muted">│      │</span> <span class="c-blue">Distributed traces · Error alerts </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│  │</span> <span class="c-blue">No plaintext keys  </span> <span class="c-muted">│      │</span> <span class="c-blue">Per-request latency dashboard     </span> <span class="c-muted">│    │</span>
+<span class="c-muted">│  └───────────────────┘      └──────────────────────────────────┘    │</span>
+<span class="c-muted">└─────────────────────────────────────────────────────────────────────┘</span>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Component</th><th>Azure Service</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Frontend</strong></td><td>Azure Static Web Apps</td><td>Global CDN, free tier, GitHub CI/CD built in, custom domains</td></tr>
+      <tr><td><strong>Backend</strong></td><td>Azure Container Apps</td><td>Serverless containers — scales to zero between uploads, pay-per-request</td></tr>
+      <tr><td><strong>API gateway</strong></td><td>Azure API Management</td><td>Per-user rate limiting, auth (OAuth/API keys), usage analytics</td></tr>
+      <tr><td><strong>PDF staging</strong></td><td>Azure Blob Storage</td><td>Presigned upload URLs; lifecycle policy auto-deletes after 1 hour (GDPR/PDPL compliance)</td></tr>
+      <tr><td><strong>AI inference</strong></td><td>Azure AI Foundry (Llama / Phi-4)</td><td>Same open-source models, SLA-backed, billed per token, managed identity access</td></tr>
+      <tr><td><strong>Secrets</strong></td><td>Azure Key Vault</td><td>Managed identity from Container Apps — no env var secrets</td></tr>
+      <tr><td><strong>Observability</strong></td><td>Azure Monitor + Application Insights</td><td>Distributed traces, latency dashboards, error alerting</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Compliance -->
+  <h2>6. Privacy &amp; Compliance Design</h2>
+  <p>The platform is designed stateless by default — no patient data is stored after a request completes. This maps to multi-country regulatory requirements:</p>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">🇪🇺 GDPR (EU)</div>
+      <div class="card-body">No PII stored server-side. PDF processed in-memory and discarded. Patient name fields are not extracted. Data residency can be enforced via Azure region selection.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🇦🇪 UAE PDPL</div>
+      <div class="card-body">Same stateless design applies. Azure UAE North region available for data residency. Health data classified as sensitive — no cross-border transfer without consent.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌐 Multi-country language</div>
+      <div class="card-body">LLM handles report translation at extraction time. Reference ranges are always taken from the report itself — no hardcoded per-country DB needed.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🏥 Clinical safety</div>
+      <div class="card-body">Policy engine constrains AI output. Urgent flags escalate to physician. All recommendations carry guideline attribution. The AI cannot override a policy rule.</div>
+    </div>
+  </div>
+
+  <!-- Cost Estimate -->
+  <h2>7. Cost Estimate (Azure, Low Volume)</h2>
+  <table>
+    <thead>
+      <tr><th>Service</th><th>Usage assumption</th><th>Est. monthly cost</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Azure Static Web Apps</td><td>Frontend hosting</td><td>Free</td></tr>
+      <tr><td>Azure Container Apps</td><td>&lt; 500K requests/month</td><td>~$0–5</td></tr>
+      <tr><td>Azure API Management</td><td>Developer tier</td><td>~$0 (free tier) or $49/mo (Standard)</td></tr>
+      <tr><td>Azure Blob Storage</td><td>&lt; 10 GB/month, temp files</td><td>~$0.20</td></tr>
+      <tr><td>Azure AI Foundry (Llama serverless)</td><td>10,000 reports × ~3K tokens each</td><td>~$10–25</td></tr>
+      <tr><td>Azure Monitor</td><td>&lt; 5 GB logs</td><td>Free</td></tr>
+      <tr class="total-row"><td>Total</td><td></td><td>~$10–30 / month</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Roadmap -->
+  <h2>8. What's Built vs. Roadmap</h2>
+  <table>
+    <thead>
+      <tr><th>Feature</th><th>Status</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>PDF upload and text extraction</td><td><span class="tag tag-green">Done</span></td><td>PyMuPDF, any PDF layout</td></tr>
+      <tr><td>Multi-language biomarker extraction</td><td><span class="tag tag-green">Done</span></td><td>LLM-based, tested on Spanish Eurofins report</td></tr>
+      <tr><td>Optimal / normal / out-of-range classification</td><td><span class="tag tag-green">Done</span></td><td>Report ranges + longevity optimal thresholds</td></tr>
+      <tr><td>Clinical policy engine</td><td><span class="tag tag-green">Done</span></td><td>ADA/AHA/WHO policies in JSON, LLM-grounded</td></tr>
+      <tr><td>Personalized AI recommendations</td><td><span class="tag tag-green">Done</span></td><td>Per-biomarker, ranked, with foods/actions/timeframe</td></tr>
+      <tr><td>Health risk summary (CV / metabolic / inflammatory)</td><td><span class="tag tag-green">Done</span></td><td>Three risk tiers with positive findings + concerns</td></tr>
+      <tr><td>Downloadable patient report (print PDF)</td><td><span class="tag tag-green">Done</span></td><td>Browser print with print-optimized CSS</td></tr>
+      <tr><td>Patient portal (persistent history)</td><td><span class="tag tag-amber">Roadmap</span></td><td>Requires auth layer + database (Azure Cosmos DB)</td></tr>
+      <tr><td>Trend analysis (biomarker over time)</td><td><span class="tag tag-amber">Roadmap</span></td><td>Upload multiple reports, see trends per biomarker</td></tr>
+      <tr><td>Clinician dashboard</td><td><span class="tag tag-amber">Roadmap</span></td><td>Patient list view, flag review, policy management UI</td></tr>
+      <tr><td>Biological age score</td><td><span class="tag tag-amber">Roadmap</span></td><td>Composite score from panel (InsideTracker-style)</td></tr>
+      <tr><td>LOINC code mapping</td><td><span class="tag tag-amber">Roadmap</span></td><td>Standard interoperability layer for EHR integration</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider" />
+  <p style="font-size: 12px; color: var(--muted); text-align: center;">Biomarker Analyzer · Technical Architecture v1.0 · Built for Axo Longevity · 2026</p>
+</div>
+</body>
+</html>

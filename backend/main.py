@@ -1,8 +1,11 @@
 import os
+import json
+from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 from extractor import analyze_report
+from recommender import generate_recommendations
 
 load_dotenv()
 
@@ -14,6 +17,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+POLICIES = json.loads((Path(__file__).parent / "policies.json").read_text())
 
 
 @app.get("/health")
@@ -33,5 +38,14 @@ async def analyze(file: UploadFile = File(...)):
     if not os.environ.get("GROQ_API_KEY"):
         raise HTTPException(status_code=500, detail="GROQ_API_KEY not configured.")
 
-    result = analyze_report(pdf_bytes)
-    return result
+    # Step 1: Extract and classify biomarkers
+    analysis = analyze_report(pdf_bytes)
+
+    # Step 2: Generate recommendations grounded in clinical policies
+    recs = generate_recommendations(
+        biomarkers=analysis.get("biomarkers", []),
+        patient=analysis.get("patient", {}),
+        policies=POLICIES,
+    )
+
+    return {**analysis, **recs}

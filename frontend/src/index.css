@@ -29,3 +29,24 @@ button {
   cursor: pointer;
   font-family: inherit;
 }
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #f8f9fa;
+    --surface-2: #f0f1f3;
+    --border: #dee2e6;
+    --text: #1a1a1a;
+    --text-muted: #6c757d;
+    --accent: #0d6efd;
+    --optimal: #198754;
+    --optimal-bg: #d1e7dd;
+    --normal: #0d6efd;
+    --normal-bg: #cfe2ff;
+    --danger: #dc3545;
+    --danger-bg: #f8d7da;
+  }
+  body { background: white; color: #1a1a1a; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+}

@@ -1,0 +1,205 @@
+{
+  "version": "1.0",
+  "sources": ["ADA 2024", "AHA/ACC 2024", "WHO", "ESC 2023", "Functional Medicine Optimal Ranges"],
+  "escalation_rules": {
+    "urgent_multiplier": 3.0,
+    "urgent_message": "This value is significantly outside the normal range. Please consult a physician before making any dietary or lifestyle changes.",
+    "critical_biomarkers": ["Hemoglobin", "White Blood Cells", "Platelets", "Glucose", "Creatinine"]
+  },
+  "lipids": {
+    "source": "AHA/ACC Cholesterol Guidelines 2024",
+    "total_cholesterol": {
+      "optimal_max_mgdl": 180,
+      "normal_max_mgdl": 200,
+      "concern_threshold": 240,
+      "note": "Borderline high 200–239 mg/dL, high ≥240 mg/dL"
+    },
+    "ldl_cholesterol": {
+      "optimal_max_mgdl": 70,
+      "normal_max_mgdl": 100,
+      "concern_threshold": 160,
+      "urgent_threshold": 190,
+      "note": "Primary cardiovascular risk target. ApoB preferred over LDL in longevity medicine.",
+      "recommendations_on_high": [
+        "Reduce saturated fat intake to <7% of daily calories (red meat, full-fat dairy)",
+        "Increase soluble fiber to 10–25g/day (oats, psyllium husk, legumes, apples)",
+        "Add 2g/day of plant sterols/stanols from fortified foods",
+        "Consider 2–4g/day omega-3 (EPA+DHA) from fatty fish or supplements",
+        "Aim for 150+ min/week of moderate aerobic exercise",
+        "Re-test lipids in 8–12 weeks after dietary changes"
+      ]
+    },
+    "hdl_cholesterol": {
+      "male_optimal_min_mgdl": 50,
+      "female_optimal_min_mgdl": 60,
+      "male_normal_min_mgdl": 40,
+      "female_normal_min_mgdl": 50,
+      "note": "Low HDL is an independent cardiovascular risk factor",
+      "recommendations_on_low": [
+        "Increase aerobic exercise to 150–300 min/week (this is the strongest HDL raiser)",
+        "Replace refined carbohydrates with healthy unsaturated fats (olive oil, avocado, nuts)",
+        "Moderate alcohol reduction if applicable",
+        "Quit smoking if applicable — smoking reduces HDL significantly",
+        "Consider niacin (under medical supervision for significant deficiency)"
+      ]
+    },
+    "triglycerides": {
+      "optimal_max_mgdl": 100,
+      "normal_max_mgdl": 150,
+      "concern_threshold": 200,
+      "urgent_threshold": 500,
+      "note": "Strongly linked to metabolic syndrome and insulin resistance",
+      "recommendations_on_high": [
+        "Eliminate added sugars and refined carbohydrates (the primary driver of high TG)",
+        "Reduce or eliminate alcohol consumption",
+        "Increase omega-3 fatty acids: 2–4g EPA+DHA daily (most evidence-backed TG intervention)",
+        "Follow a low-glycemic diet: whole grains, legumes, non-starchy vegetables",
+        "30 min of moderate exercise most days of the week",
+        "Re-test in 6–8 weeks"
+      ]
+    },
+    "apolipoprotein_b": {
+      "optimal_max_mgdl": 80,
+      "normal_max_mgdl": 100,
+      "note": "ApoB is the longevity medicine primary lipid target — counts all atherogenic particles",
+      "recommendations_on_high": [
+        "ApoB elevation requires the same interventions as elevated LDL, but is a stronger predictor",
+        "Prioritize LDL-lowering dietary changes (saturated fat, trans fat reduction)",
+        "Discuss statin therapy or PCSK9 inhibitor with your physician if ApoB >100 mg/dL with risk factors"
+      ]
+    },
+    "lipoprotein_a": {
+      "optimal_max_mgdl": 30,
+      "note": "Lp(a) is largely genetically determined — diet has minimal impact. High Lp(a) warrants extra focus on other modifiable risk factors.",
+      "recommendations_on_high": [
+        "Lp(a) cannot be significantly modified by diet or exercise — focus on lowering all other cardiovascular risk factors aggressively",
+        "Aspirin therapy may be considered — discuss with physician",
+        "If Lp(a) >50 mg/dL, strongly consider a cardiology consultation"
+      ]
+    }
+  },
+  "metabolic": {
+    "source": "ADA Standards of Care 2024",
+    "glucose_fasting": {
+      "optimal_range_mgdl": [73, 89],
+      "normal_range_mgdl": [74, 99],
+      "prediabetes_range_mgdl": [100, 125],
+      "diabetes_threshold_mgdl": 126,
+      "note": "Longevity medicine targets the lower half of normal range",
+      "recommendations_on_high": [
+        "Follow a low-glycemic diet: eliminate sugary drinks, white bread, white rice",
+        "Time-restricted eating (eating within an 8–10 hour window) reduces fasting glucose",
+        "Walk for 10–15 min after meals — post-meal exercise is highly effective",
+        "Build resistance training into your routine: 2–3x/week improves insulin sensitivity",
+        "If 100–125 mg/dL (prediabetes range): consider a structured lifestyle program — DPP (Diabetes Prevention Program) reduced progression by 58%",
+        "Re-test in 3 months"
+      ]
+    },
+    "hba1c": {
+      "optimal_max_pct": 5.4,
+      "normal_max_pct": 5.6,
+      "prediabetes_range_pct": [5.7, 6.4],
+      "diabetes_threshold_pct": 6.5,
+      "note": "Reflects average blood glucose over 2–3 months",
+      "recommendations_on_high": [
+        "HbA1c 5.7–6.4%: You are in the prediabetes range — reversible with lifestyle changes in most cases",
+        "Mediterranean or low-glycemic diet reduces HbA1c by 0.3–0.5% on average",
+        "150 min/week of moderate exercise (combination of aerobic + resistance training is most effective)",
+        "Weight loss of 5–7% body weight if overweight significantly reduces progression risk",
+        "Sleep optimization: poor sleep raises blood glucose — target 7–9 hours",
+        "Consider discussing metformin with your physician if HbA1c ≥6.0%"
+      ]
+    }
+  },
+  "renal": {
+    "source": "KDIGO Guidelines",
+    "creatinine": {
+      "note": "Creatinine is affected by muscle mass — a single value is less informative than trend",
+      "recommendations_on_high": [
+        "Ensure adequate hydration (8+ glasses of water daily)",
+        "Reduce very high protein intake if applicable (>2g/kg body weight)",
+        "Avoid NSAIDs (ibuprofen, naproxen) which reduce kidney blood flow",
+        "Retest with eGFR and urine creatinine ratio for a complete picture"
+      ]
+    },
+    "uric_acid": {
+      "male_optimal_max_mgdl": 6.0,
+      "female_optimal_max_mgdl": 5.0,
+      "male_normal_max_mgdl": 7.0,
+      "female_normal_max_mgdl": 6.0,
+      "note": "Uric acid is an independent cardiovascular and metabolic risk marker",
+      "recommendations_on_high": [
+        "Reduce fructose consumption (especially high-fructose corn syrup, fruit juice, sweetened drinks)",
+        "Limit alcohol, especially beer (highest purine content)",
+        "Increase hydration: 2–3L water/day helps excrete uric acid",
+        "Reduce red meat and organ meat consumption",
+        "Cherries and cherry extract have modest evidence for uric acid reduction",
+        "If >8 mg/dL (male) or >7 mg/dL (female): discuss allopurinol with your physician"
+      ]
+    }
+  },
+  "inflammation": {
+    "source": "AHA/ACC Prevention Guidelines",
+    "crp": {
+      "optimal_max_mgl": 1.0,
+      "normal_max_mgl": 5.0,
+      "cardiovascular_risk_threshold_mgl": 3.0,
+      "note": "High-sensitivity CRP (hs-CRP): <1 mg/L low risk, 1–3 moderate, >3 high cardiovascular risk",
+      "recommendations_on_high": [
+        "Follow an anti-inflammatory diet: Mediterranean pattern (olive oil, fish, vegetables, legumes)",
+        "Identify and address root causes: dental infections, sleep apnea, gut dysbiosis all elevate CRP",
+        "Omega-3 fatty acids (2–4g EPA+DHA) reduce CRP",
+        "Sleep optimization: poor sleep is a major driver of systemic inflammation",
+        "Manage psychological stress: chronic stress elevates cortisol which raises CRP",
+        "Curcumin (1g/day with piperine) has modest anti-inflammatory evidence",
+        "If CRP >10 mg/L: rule out active infection before interpreting as chronic inflammation"
+      ]
+    }
+  },
+  "cbc": {
+    "source": "WHO Reference Ranges",
+    "hemoglobin": {
+      "note": "Low hemoglobin indicates anemia — always identify the cause before supplementing",
+      "male_concern_threshold_gdl": 13.0,
+      "female_concern_threshold_gdl": 12.0,
+      "recommendations_on_low": [
+        "Get a complete iron panel (ferritin, serum iron, TIBC) to determine if iron-deficiency anemia",
+        "If iron-deficient: increase heme iron (red meat, organ meat) and non-heme iron (spinach, lentils) with vitamin C for absorption",
+        "Rule out B12 or folate deficiency anemia (requires different treatment)",
+        "Avoid tea/coffee with iron-rich meals — they block iron absorption",
+        "If hemoglobin <10 g/dL: seek medical evaluation promptly"
+      ]
+    },
+    "white_blood_cells": {
+      "note": "Isolated mild abnormalities in WBC are often transient. Trend over time matters most.",
+      "recommendations_on_high": [
+        "Elevated WBC often reflects recent infection, stress, or inflammation — repeat test after 4–6 weeks",
+        "If persistently elevated (>12,000): seek medical evaluation to rule out infection, autoimmune conditions, or hematologic causes"
+      ],
+      "recommendations_on_low": [
+        "Low WBC (leukopenia) can reflect viral infection, nutritional deficiency, or medication effects",
+        "Ensure adequate zinc, B12, and folate intake",
+        "If WBC <3,500: seek medical evaluation"
+      ]
+    }
+  },
+  "cardiovascular_risk_combinations": {
+    "note": "These rules apply when multiple markers combine to create elevated risk",
+    "rules": [
+      {
+        "id": "cv_risk_combo_1",
+        "condition": "LDL > 149 AND Total Cholesterol > 200 AND age >= 40",
+        "risk_level": "moderate_cardiovascular",
+        "message": "The combination of elevated LDL and total cholesterol at age 40+ represents a meaningful increase in 10-year cardiovascular risk. This warrants lifestyle intervention and physician discussion.",
+        "action": "physician_consult_recommended"
+      },
+      {
+        "id": "metabolic_syndrome",
+        "condition": "Triglycerides > 150 AND HDL_low AND Glucose > 100",
+        "risk_level": "metabolic_syndrome_risk",
+        "message": "This pattern of elevated triglycerides, low HDL, and elevated glucose is consistent with metabolic syndrome — a cluster of conditions that significantly increase cardiovascular and diabetes risk.",
+        "action": "physician_consult_recommended"
+      }
+    ]
+  }
+}
