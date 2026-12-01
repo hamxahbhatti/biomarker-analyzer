@@ -1,5 +1,6 @@
 import os
 import json
+import re
 import fitz  # PyMuPDF
 from groq import Groq
 
@@ -59,7 +60,7 @@ def analyze_report(pdf_bytes: bytes) -> dict:
     client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {
@@ -68,8 +69,12 @@ def analyze_report(pdf_bytes: bytes) -> dict:
             },
         ],
         temperature=0.1,
-        response_format={"type": "json_object"},
-        max_tokens=4096,
+        max_tokens=8192,
     )
 
-    return json.loads(response.choices[0].message.content)
+    content = response.choices[0].message.content
+    # Strip markdown code fences if the model wrapped the JSON
+    match = re.search(r"```(?:json)?\s*([\s\S]+?)\s*```", content)
+    if match:
+        content = match.group(1)
+    return json.loads(content)

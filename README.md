@@ -60,19 +60,74 @@ The Vite dev server proxies `/api/*` → `http://localhost:8000` automatically.
 
 ---
 
-## Cloud architecture (production)
+## Cloud architecture (Azure — production)
 
-For production scale the same architecture maps cleanly to managed cloud services:
+The current stack (Railway + Vercel + Groq) is chosen for rapid prototyping with zero infrastructure overhead. For a production deployment, the same architecture maps directly onto Azure managed services — the application code is unchanged.
 
-| Component | Cloud equivalent |
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        Azure (Production)                   │
+│                                                             │
+│  ┌──────────────────┐        ┌──────────────────────────┐   │
+│  │  Azure Static    │        │   Azure API Management   │   │
+│  │  Web Apps        │───────▶│   (rate limiting, auth,  │   │
+│  │  (React frontend)│        │    CORS, usage metering) │   │
+│  └──────────────────┘        └────────────┬─────────────┘   │
+│                                           │                 │
+│                              ┌────────────▼─────────────┐   │
+│                              │   Azure Container Apps   │   │
+│                              │   (FastAPI backend,      │   │
+│                              │    auto-scales to zero)  │   │
+│                              └──────┬──────────┬────────┘   │
+│                                     │          │            │
+│                   ┌─────────────────▼─┐  ┌────▼──────────┐ │
+│                   │  Azure Blob       │  │  Azure AI     │ │
+│                   │  Storage          │  │  Foundry      │ │
+│                   │  (temp PDF store, │  │  (Llama 3.3   │ │
+│                   │   auto-expiry 1h) │  │   hosted,     │ │
+│                   └───────────────────┘  │   serverless) │ │
+│                                          └───────────────┘ │
+│                                                             │
+│  ┌──────────────────┐   ┌─────────────────────────────┐    │
+│  │  Azure Key Vault │   │  Azure Monitor +             │    │
+│  │  (API secrets)   │   │  Application Insights        │    │
+│  └──────────────────┘   │  (logs, errors, latency)     │    │
+│                          └─────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Service breakdown
+
+| Component | Azure service | Why |
+|---|---|---|
+| **Frontend** | Azure Static Web Apps | Global CDN, free tier, CI/CD built in, custom domains |
+| **Backend** | Azure Container Apps | Serverless containers — scales to zero between uploads, pay-per-request |
+| **API gateway** | Azure API Management | Rate limiting per user, request logging, CORS, future auth (OAuth / API keys) |
+| **PDF staging** | Azure Blob Storage | Presigned upload URLs; lifecycle policy auto-deletes after 1 hour |
+| **AI inference** | Azure AI Foundry (Llama 3.3 / Phi-4) | Serverless open-source model endpoints — same Llama model, no GPU management, billed per token |
+| **Secrets** | Azure Key Vault | Managed identity access from Container Apps — no secrets in env vars |
+| **Observability** | Azure Monitor + Application Insights | Distributed traces, error alerting, per-request latency dashboard |
+
+### Why Azure AI Foundry instead of Groq in production
+
+Groq is used in development because it has a generous free tier and zero setup. In production on Azure:
+- **Azure AI Foundry** hosts the same open-source Llama and Phi models as serverless endpoints
+- Access is controlled via Azure RBAC and managed identity — no external API keys
+- Usage is billed per token through the same Azure subscription, with cost alerts
+- SLA-backed uptime vs. Groq's best-effort free tier
+
+Switching is a one-line change in `extractor.py` (endpoint URL + credential), not an architectural change.
+
+### Cost at low volume (estimate)
+
+| Service | Est. monthly cost |
 |---|---|
-| FastAPI backend | AWS Lambda + API Gateway (containerized, pay-per-use) |
-| PDF temporary storage | S3 (presigned URLs, auto-expiry) |
-| Secrets | AWS Secrets Manager |
-| Frontend | CloudFront + S3 |
-| AI inference | Groq (or Amazon Bedrock with Llama) |
-
-Railway + Vercel is the fastest path to a working demo. Switching to AWS is a config change, not a code change.
+| Azure Static Web Apps | Free |
+| Azure Container Apps (< 1M req) | ~$0–5 |
+| Azure Blob Storage (< 1 GB) | ~$0.02 |
+| Azure AI Foundry (Llama, 10K reports) | ~$5–15 |
+| Azure Monitor | Free up to 5 GB logs |
+| **Total** | **~$10–20/month** |
 
 ---
 
