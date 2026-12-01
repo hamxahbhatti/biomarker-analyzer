@@ -74,7 +74,7 @@ def generate_recommendations(biomarkers: list, patient: dict, policies: dict) ->
             },
         ],
         temperature=0.2,
-        max_tokens=8192,
+        max_tokens=3000,
     )
 
     content = response.choices[0].message.content

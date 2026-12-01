@@ -21,6 +21,21 @@ app.add_middleware(
 POLICIES = json.loads((Path(__file__).parent / "policies.json").read_text())
 
 
+def _trim_policies(policies: dict) -> dict:
+    """Strip verbose recommendation arrays — keeps thresholds and notes only."""
+    import copy
+    trimmed = copy.deepcopy(policies)
+    for section in trimmed.values():
+        if not isinstance(section, dict):
+            continue
+        for marker in section.values():
+            if not isinstance(marker, dict):
+                continue
+            marker.pop("recommendations_on_high", None)
+            marker.pop("recommendations_on_low", None)
+    return trimmed
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -41,11 +56,19 @@ async def analyze(file: UploadFile = File(...)):
     # Step 1: Extract and classify biomarkers
     analysis = analyze_report(pdf_bytes)
 
-    # Step 2: Generate recommendations grounded in clinical policies
+    # Step 2: Generate recommendations — only pass out-of-range biomarkers
+    # and a trimmed policy set to stay within token limits
+    flagged = [b for b in analysis.get("biomarkers", []) if b.get("status") == "out_of_range"]
+    if not flagged:
+        # Include sub-optimal normal markers too if nothing is out of range
+        flagged = analysis.get("biomarkers", [])
+
+    trimmed_policies = _trim_policies(POLICIES)
+
     recs = generate_recommendations(
-        biomarkers=analysis.get("biomarkers", []),
+        biomarkers=flagged,
         patient=analysis.get("patient", {}),
-        policies=POLICIES,
+        policies=trimmed_policies,
     )
 
     return {**analysis, **recs}
